@@ -79,13 +79,26 @@ export default function Contact() {
     setError(false);
     setErrorMessage("");
 
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+      setError(true);
+      setErrorMessage(
+        "Contact form is not configured yet. Please set up EmailJS credentials in your .env.local file."
+      );
+      setLoading(false);
+      return;
+    }
+
     try {
       const form = e.target as HTMLFormElement;
       const result = await emailjs.sendForm(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
+        serviceId,
+        templateId,
         form,
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!
+        publicKey
       );
 
       if (result.text === "OK") {
@@ -95,11 +108,18 @@ export default function Contact() {
       }
     } catch (err) {
       setError(true);
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again later."
-      );
+      if (err instanceof Error) {
+        const msg = err.message.toLowerCase();
+        if (msg.includes("network") || msg.includes("fetch")) {
+          setErrorMessage("Network error. Please check your internet connection and try again.");
+        } else if (msg.includes("invalid") || msg.includes("not found")) {
+          setErrorMessage("Invalid EmailJS configuration. Please check your credentials.");
+        } else {
+          setErrorMessage(err.message);
+        }
+      } else {
+        setErrorMessage("Something went wrong. Please try again later.");
+      }
     } finally {
       setLoading(false);
     }
@@ -204,7 +224,7 @@ export default function Contact() {
                     <input
                       type="text"
                       id="name"
-                      name="from_name"
+                      name="name"
                       placeholder="Your name"
                       required
                       className="w-full px-4 py-3 rounded-xl bg-surface border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all text-sm"
@@ -217,7 +237,7 @@ export default function Contact() {
                     <input
                       type="email"
                       id="email"
-                      name="reply_to"
+                      name="email"
                       placeholder="your@email.com"
                       required
                       className="w-full px-4 py-3 rounded-xl bg-surface border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all text-sm"

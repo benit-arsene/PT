@@ -5,7 +5,7 @@ import { useState } from "react";
 interface DownloadCVButtonProps {
   compact?: boolean;
   sidebar?: boolean;
-  navbar?: boolean;
+  navbar?: boolean; 
 }
 
 export default function DownloadCVButton({ compact = false, sidebar = false, navbar = false }: DownloadCVButtonProps) {
