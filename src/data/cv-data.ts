@@ -65,5 +65,12 @@ export const cvData = {
       tech: ["React", "Firebase", "Tailwind CSS", "DnD"],
       link: undefined as string | undefined,
     },
+    {
+      title: "School Web Application",
+      description:
+        "A modern full-stack web application built to serve as an interactive school portal and content hub.",
+      tech: ["React", "Tailwind CSS", "PostgreSQL", "Vercel"],
+      link: "https://gscyabagarura.vercel.app",
+    },
   ],
 } as const;
