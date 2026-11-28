@@ -1,53 +1,4 @@
-const skillCategories = [
-  {
-    title: "Frontend",
-    skills: [
-      "React",
-      "Next.js",
-      "TypeScript",
-      "JavaScript",
-      "HTML/CSS",
-      "Tailwind CSS",
-      "VS Code",
-      "Vercel",
-    ],
-    color: "from-blue-500/20 to-blue-500/5",
-    borderColor: "border-blue-500/20",
-    textColor: "text-blue-400",
-  },
-  {
-    title: "Backend & DevOps",
-    skills: [
-      "Node.js",
-      "Express",
-      "Python",
-      "REST APIs",
-      "GraphQL",
-      "PostgreSQL",
-      "Git",
-      "GitHub",
-      "Docker",
-      "CI/CD",
-    ],
-    color: "from-green-500/20 to-green-500/5",
-    borderColor: "border-green-500/20",
-    textColor: "text-green-400",
-  },
-  {
-    title: "Design",
-    skills: [
-      "Figma",
-      "UI/UX Design",
-      "Wireframing",
-      "Prototyping",
-      "Design Systems",
-      "User Research",
-    ],
-    color: "from-purple-500/20 to-purple-500/5",
-    borderColor: "border-purple-500/20",
-    textColor: "text-purple-400",
-  },
-];
+import { skillGroups } from "@/data/portfolio";
 
 export default function Skills() {
   return (
@@ -59,7 +10,7 @@ export default function Skills() {
         <h2 className="section-heading">Skills & Tech Stack</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {skillCategories.map((category) => (
+          {skillGroups.map((category) => (
             <div
               key={category.title}
               className={`rounded-2xl border ${category.borderColor} bg-gradient-to-b ${category.color} p-6 sm:p-8 card-hover`}

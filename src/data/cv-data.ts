@@ -1,76 +1,51 @@
+import {
+  cvProjectOrder,
+  profile,
+  projects,
+  skillGroups,
+} from "./portfolio";
+
+/**
+ * Adapter over the central portfolio data.
+ *
+ * CVDocument.tsx consumes `cvData` directly and must keep receiving the same
+ * shape. Project wording, ordering and destinations that differed from the
+ * website at the time of consolidation are preserved here explicitly.
+ */
+
+const cvSkills = Object.fromEntries(
+  skillGroups.map((group) => [
+    group.title,
+    group.cvExcluded
+      ? group.skills.filter((skill) => !group.cvExcluded?.includes(skill))
+      : group.skills,
+  ])
+) as Record<string, readonly string[]>;
+
+const cvProjects = cvProjectOrder.map((slug) => {
+  const project = projects.find((item) => item.slug === slug);
+
+  if (!project) {
+    throw new Error(`Unknown CV project slug: ${slug}`);
+  }
+
+  return {
+    title: project.title,
+    description: project.cvDescription ?? project.description,
+    tech: project.tags,
+    link: project.cvHref ?? project.href,
+  };
+});
+
 export const cvData = {
-  name: "Benit Arsene NSHUTIYIMANA",
-  title: "Full Stack Developer & UI/UX Designer",
-  location: "Kigali, Rwanda",
-  email: "takeoffbenit123@gmail.com",
-  phone: "+250 799 347 619",
-  github: "https://github.com/benit-arsene",
-  summary:
-    "Passionate Full Stack Developer and UI/UX Designer based in Kigali, Rwanda, with 2+ years of experience building modern web applications. I specialize in creating intuitive, user-centered digital experiences using React, Next.js, TypeScript, and Node.js. I bring a designer's eye to every interface, from wireframes to deployment, turning complex problems into simple, elegant solutions.",
-  education: {
-    degree: "Bachelor's in Information Systems",
-    institution: "University of Rwanda",
-    status: "Currently Studying",
-    location: "Kigali, Rwanda",
-  },
-  skills: {
-    Frontend: [
-      "React",
-      "Next.js",
-      "TypeScript",
-      "JavaScript",
-      "HTML/CSS",
-      "Tailwind CSS",
-    ],
-    "Backend & DevOps": [
-      "Node.js",
-      "Express",
-      "Python",
-      "REST APIs",
-      "GraphQL",
-      "PostgreSQL",
-      "Git",
-      "GitHub",
-      "Docker",
-      "CI/CD",
-    ],
-    Design: [
-      "Figma",
-      "UI/UX Design",
-      "Wireframing",
-      "Prototyping",
-      "Design Systems",
-      "User Research",
-    ],
-  },
-  projects: [
-    {
-      title: "LisTrack",
-      description:
-        "A browser extension that tracks and records web browsing activity, providing insights on websites visited daily, weekly, and monthly.",
-      tech: ["JavaScript", "HTML", "Browser Extension"],
-      link: "https://listrack-2.onrender.com/dashboard.html",
-    },
-    {
-      title: "AdMuter",
-      description:
-        "A lightweight Android utility that automatically detects and mutes Spotify audio ads for uninterrupted playback on the free tier.",
-      tech: ["Kotlin", "Android", "Material Design 3"],
-      link: "https://github.com/benit-arsene/admuter",
-    },
-    {
-      title: "Task Management App",
-      description:
-        "Collaborative project management tool with drag-and-drop boards, real-time updates, team workspaces, and progress tracking.",
-      tech: ["React", "Firebase", "Tailwind CSS", "DnD"],
-      link: undefined as string | undefined,
-    },
-    {
-      title: "School Web Application",
-      description:
-        "A modern full-stack web application built to serve as an interactive school portal and content hub.",
-      tech: ["React", "Tailwind CSS", "PostgreSQL", "Vercel"],
-      link: "https://gscyabagarura.vercel.app",
-    },
-  ],
-} as const;
+  name: profile.name,
+  title: profile.title,
+  location: profile.location,
+  email: profile.email,
+  phone: profile.phone,
+  github: profile.github,
+  summary: profile.summary,
+  education: profile.education,
+  skills: cvSkills,
+  projects: cvProjects,
+};
