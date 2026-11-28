@@ -1,153 +1,277 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import DownloadCVButton from "@/components/DownloadCVButton";
+import { navLinks } from "@/data/portfolio";
 
-const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
-];
+const DRAWER_ID = "mobile-nav-drawer";
+
+const brandLinkClasses =
+  "group flex shrink-0 items-center gap-2 rounded-xl px-1.5 py-1.5 transition-colors duration-300 " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 " +
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 " +
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
+
+function linkClasses(isActive: boolean, mobile: boolean) {
+  return [
+    "flex items-center font-medium transition-colors duration-200",
+    focusRing,
+    mobile
+      ? "min-h-11 rounded-xl px-4 py-3 text-sm"
+      : "rounded-full px-3 py-2 text-sm lg:px-4",
+    isActive
+      ? "bg-accent/15 text-accent-light"
+      : "text-fog-secondary hover:bg-white/5 hover:text-fog",
+  ].join(" ");
+}
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const clickLockRef = useRef<number | null>(null);
+  const intersectingRef = useRef<Set<string>>(new Set());
+
+  // Keep the clicked link highlighted immediately while the viewport settles;
+  // the IntersectionObserver would otherwise overwrite it during smooth scroll.
+  const lockClickHistory = (id: string) => {
+    setActiveSection(id);
+    if (clickLockRef.current) window.clearTimeout(clickLockRef.current);
+    clickLockRef.current = window.setTimeout(() => {
+      // 1) Clear the click lock.
+      clickLockRef.current = null;
+      // 2) Derive the active section from the latest intersecting IDs held in
+      //    the observer, using the existing navLinks ordering. Missing sections
+      //    (e.g. #services) are skipped by the getElementById guard.
+      if (intersectingRef.current.size === 0) {
+        setActiveSection(null);
+      } else {
+        setActiveSection(
+          navLinks.find((link) =>
+            intersectingRef.current.has(link.href.slice(1))
+          )?.href.slice(1) ?? null
+        );
+      }
+    }, 900);
+  };
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    const intersecting = intersectingRef.current;
 
-      const sections = navLinks.map((link) => link.href.slice(1));
-      for (const section of sections.reverse()) {
-        const el = document.getElementById(section);
-        if (el && el.getBoundingClientRect().top <= 150) {
-          setActiveSection(section);
-          break;
+    return () => {
+      if (clickLockRef.current) window.clearTimeout(clickLockRef.current);
+      intersecting.clear();
+    };
+  }, []);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Active section tracking: one IntersectionObserver over a thin band at the
+  // middle of the viewport instead of a scroll loop. Sections that do not
+  // exist yet are simply skipped, and the previous active state is cleared
+  // when none of them is in the band.
+  useEffect(() => {
+    const sections = navLinks
+      .map((link) => document.getElementById(link.href.slice(1)))
+      .filter((section): section is HTMLElement => section !== null);
+
+    if (sections.length === 0) return;
+
+    intersectingRef.current.clear();
+    const visibleSections = new Set<string>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            intersectingRef.current.add(entry.target.id);
+            visibleSections.add(entry.target.id);
+          } else {
+            intersectingRef.current.delete(entry.target.id);
+            visibleSections.delete(entry.target.id);
+          }
         }
+
+            if (clickLockRef.current) return;
+
+            const current = navLinks.find((link) =>
+              visibleSections.has(link.href.slice(1))
+            );
+            setActiveSection(current ? current.href.slice(1) : null);
+      },
+      { rootMargin: "-45% 0px -45% 0px" }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+
+    return () => {
+      observer.disconnect();
+      intersectingRef.current.clear();
+      visibleSections.clear();
+    };
+  }, []);
+
+  // Drawer dismissal: Escape (returning focus to the toggle) and outside click.
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const handlePointerDown = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
 
-  const handleClick = (href: string) => {
-    setMobileOpen(false);
-    const id = href.slice(1);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [mobileOpen]);
+
+  const closeMobile = () => setMobileOpen(false);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-surface/90 backdrop-blur-lg border-b border-border shadow-lg shadow-black/10"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="flex items-center justify-between h-16 sm:h-20 px-6 sm:px-8 lg:px-12">
-        {/* Logo */}
-        <button
-          onClick={() => handleClick("#home")}
-          className="group flex items-center shrink-0"
-        >
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary/25 bg-primary/5 group-hover:bg-primary/10 group-hover:border-primary/40 group-hover:shadow-[0_0_12px_-2px_rgba(16,185,129,0.15)] transition-all duration-300">
-          {/* Code bracket icon */}
-          <span className="text-primary font-mono text-sm font-semibold leading-none tracking-tight">
-            &lt;/
-            <span className="inline-block transition-transform duration-300 group-hover:-translate-y-px">
-              &gt;
-            </span>
-          </span>
-          {/* Divider dot */}
-          <span className="w-[3px] h-[3px] rounded-full bg-primary/40 group-hover:bg-primary/60 transition-colors duration-300" />
-          {/* BAN initials */}
-          <span className="text-text-primary font-bold text-base tracking-tight">
-            <span className="text-primary">N</span>B
-            <span className="text-primary">A</span>
-          </span>
-          </div>
-        </button>
-
-        {/* Desktop: Nav Links + Download CV button - flushed to right edge */}
-        <div className="hidden md:flex items-center gap-2">
-          <div className="flex items-center gap-1">
-            {navLinks.map((link) => (
-              <button
-                key={link.href}
-                onClick={() => handleClick(link.href)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  activeSection === link.href.slice(1)
-                    ? "text-primary bg-primary/10"
-                    : "text-text-secondary hover:text-text-primary hover:bg-surface-lighter"
-                }`}
-              >
-                {link.label}
-              </button>
-            ))}
-          </div>
-          <div className="pl-3 border-l border-border/50">
-            <DownloadCVButton navbar />
-          </div>
-        </div>
-
-        {/* Mobile: Download CV + Hamburger */}
-        <div className="flex items-center gap-2 md:hidden">
-          <DownloadCVButton compact />
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-lighter transition-colors"
-            aria-label="Toggle menu"
-          >
-            <div className="w-5 h-4 relative flex flex-col justify-between">
-              <span
-                className={`block h-0.5 w-full bg-current rounded transition-all duration-300 ${
-                  mobileOpen ? "rotate-45 translate-y-[7px]" : ""
-                }`}
-              />
-              <span
-                className={`block h-0.5 w-full bg-current rounded transition-all duration-300 ${
-                  mobileOpen ? "opacity-0" : ""
-                }`}
-              />
-              <span
-                className={`block h-0.5 w-full bg-current rounded transition-all duration-300 ${
-                  mobileOpen ? "-rotate-45 -translate-y-[7px]" : ""
-                }`}
-              />
-            </div>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      <div
-        className={`md:hidden transition-all duration-300 overflow-hidden ${
-          mobileOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0"
-        }`}
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
+      <nav
+        ref={navRef}
+        aria-label="Primary"
+        className="relative mx-auto w-full max-w-6xl"
       >
-        <div className="px-4 pb-4 pt-2 bg-surface-light border-t border-border">
-          {navLinks.map((link) => (
+        <div className="flex h-14 items-center justify-between gap-2 rounded-2xl border border-white/10 bg-ink/75 px-3 shadow-lg shadow-black/30 backdrop-blur-xl sm:h-16 sm:gap-4 sm:px-4 md:rounded-full lg:px-5">
+          {/* Brand */}
+                      <a
+              href="#home"
+              onClick={() => {
+                closeMobile();
+                setActiveSection(null);
+              }}
+              aria-label="Benit Arsene — back to top"
+              className={brandLinkClasses}
+          >
+            <span className="flex items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-1.5 transition-colors duration-300 group-hover:border-primary/40 group-hover:bg-primary/10">
+              <span className="font-mono text-sm font-semibold leading-none tracking-tight text-primary">
+                &lt;/
+                <span className="inline-block transition-transform duration-300 group-hover:-translate-y-px">
+                  &gt;
+                </span>
+              </span>
+              <span className="h-[3px] w-[3px] rounded-full bg-primary/40 transition-colors duration-300 group-hover:bg-primary/60" />
+              <span className="text-base font-bold tracking-tight text-fog">
+                <span className="text-primary">N</span>B
+                <span className="text-primary">A</span>
+              </span>
+            </span>
+          </a>
+
+          {/* Desktop navigation */}
+          <div className="hidden items-center gap-2 md:flex">
+            <div className="flex items-center gap-1">
+              {navLinks.map((link) => {
+                const id = link.href.slice(1);
+                const isActive = activeSection === id;
+
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={() => lockClickHistory(id)}
+                    className={linkClasses(isActive, false)}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </div>
+
+            <div className="ml-1 border-l border-white/10 pl-3">
+              <DownloadCVButton navbar />
+            </div>
+          </div>
+
+          {/* Mobile controls */}
+          <div className="flex items-center gap-1.5 md:hidden">
+            <DownloadCVButton compact />
             <button
-              key={link.href}
-              onClick={() => handleClick(link.href)}
-              className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
-                activeSection === link.href.slice(1)
-                  ? "text-primary bg-primary/10"
-                  : "text-text-secondary hover:text-text-primary hover:bg-surface-lighter"
-              }`}
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMobileOpen((open) => !open)}
+              aria-expanded={mobileOpen}
+              aria-controls={DRAWER_ID}
+              aria-label={
+                mobileOpen ? "Close navigation menu" : "Open navigation menu"
+              }
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-xl text-fog-secondary transition-colors duration-200 hover:bg-white/5 hover:text-fog ${focusRing}`}
             >
-              {link.label}
+              <span
+                aria-hidden="true"
+                className="relative flex h-4 w-5 flex-col justify-between"
+              >
+                <span
+                  className={`block h-0.5 w-full rounded bg-current transition-transform duration-300 ${
+                    mobileOpen ? "translate-y-[7px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`block h-0.5 w-full rounded bg-current transition-opacity duration-300 ${
+                    mobileOpen ? "opacity-0" : ""
+                  }`}
+                />
+                <span
+                  className={`block h-0.5 w-full rounded bg-current transition-transform duration-300 ${
+                    mobileOpen ? "-translate-y-[7px] -rotate-45" : ""
+                  }`}
+                />
+              </span>
             </button>
-          ))}
+          </div>
         </div>
-      </div>
-    </nav>
+
+        {/* Mobile drawer */}
+        {mobileOpen && (
+          <div
+            id={DRAWER_ID}
+            className="absolute inset-x-0 top-full mt-2 max-h-[80svh] overflow-y-auto rounded-2xl border border-white/10 bg-ink/95 p-3 shadow-2xl shadow-black/40 backdrop-blur-xl md:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {navLinks.map((link) => {
+                const id = link.href.slice(1);
+                const isActive = activeSection === id;
+
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      lockClickHistory(id);
+                    }}
+                    className={linkClasses(isActive, true)}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </div>
+
+            <div className="mt-2 border-t border-white/10 pt-3">
+              <DownloadCVButton sidebar />
+            </div>
+          </div>
+        )}
+      </nav>
+    </header>
   );
 }

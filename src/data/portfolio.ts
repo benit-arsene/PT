@@ -69,6 +69,19 @@ export interface Project {
   borderColor: string;
 }
 
+export type NavLink = {
+  label: string;
+  href: `#${string}`;
+};
+
+export const navLinks: readonly NavLink[] = [
+  { label: "About", href: "#about" },
+  { label: "Skills", href: "#skills" },
+  { label: "Services", href: "#services" },
+  { label: "Projects", href: "#projects" },
+  { label: "Contact", href: "#contact" },
+];
+
 export const profile: Profile = {
   name: "Benit Arsene NSHUTIYIMANA",
   title: "Full Stack Developer & UI/UX Designer",
