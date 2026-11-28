@@ -15,6 +15,18 @@
   --font-mono: var(--font-geist-mono);
   --color-background: var(--color-surface);
   --color-foreground: var(--color-text-primary);
+
+  /* MotionSite redesign foundation (Task 2). Additive only: existing
+     sections keep using the tokens above until their redesign tasks. */
+  --color-ink: #0c0c0c;
+  --color-fog: #d7e2ea;
+  --color-fog-secondary: #a0a0b8;
+  --color-display-from: #646973;
+  --color-display-to: #bbccd7;
+  --color-accent: var(--color-primary);
+  --color-accent-dark: var(--color-primary-dark);
+  --color-accent-light: var(--color-primary-light);
+  --font-display: var(--font-kanit);
 }
 
 * {
@@ -147,3 +159,58 @@ a:not([href=""]) {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* ==========================================================================
+   MotionSite redesign foundation (Task 2)
+   New tokens/utilities are additive; nothing here is applied to the current
+   sections yet. `font-display` is generated from the --font-display theme
+   token, and `bg-ink`, `text-fog`, `text-accent` are generated from the new
+   color tokens for use in later tasks.
+   ========================================================================== */
+
+:root {
+  --display-gradient: linear-gradient(
+    180deg,
+    #646973 0%,
+    #bbccd7 100%
+  );
+}
+
+.display-heading {
+  font-family: var(--font-kanit), var(--font-sans), Arial, Helvetica, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  background: var(--display-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Reduced-motion fallback for CSS-driven motion. Phase 1's Framer Motion
+   components already respect `reducedMotion="user"`; this covers the
+   existing keyframes, hover transitions and smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Full-bleed overflow policy: use `overflow-x: clip` (Tailwind:
+   `overflow-x-clip`) only on individual full-bleed sections that need it.
+   Do not add `overflow-x: hidden` to body/main and do not clip ancestors of
+   the future sticky project cards: scrolling/clipping container values can
+   change the sticky containing block. No global overflow rule is added here,
+   so the page keeps the viewport as its scroll container. */
