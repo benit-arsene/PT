@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import FadeIn from "@/components/motion/FadeIn";
 import DownloadCVButton from "@/components/DownloadCVButton";
 import { navLinks } from "@/data/portfolio";
@@ -41,6 +41,7 @@ export default function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const clickLockRef = useRef<number | null>(null);
   const intersectingRef = useRef<Set<string>>(new Set());
+  const visibleSectionsRef = useRef<Set<string>>(new Set());
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -52,19 +53,14 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const closeMobile = () => setMobileOpen(false);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   // Keep the clicked link highlighted immediately while the viewport settles;
   // the IntersectionObserver would otherwise overwrite it during smooth scroll.
-  const lockClickHistory = (id: string) => {
-    setActiveSection(id);
+  const lockClickHistory = useCallback((id: string) => {
     if (clickLockRef.current) window.clearTimeout(clickLockRef.current);
     clickLockRef.current = window.setTimeout(() => {
-      // 1) Clear the click lock.
       clickLockRef.current = null;
-      // 2) Derive the active section from the latest intersecting IDs held in
-      //    the observer, using the existing navLinks ordering. Missing sections
-      //    (e.g. #services) are skipped by the getElementById guard.
       if (intersectingRef.current.size === 0) {
         setActiveSection(null);
       } else {
@@ -75,14 +71,14 @@ export default function Navbar() {
         );
       }
     }, 900);
-  };
+    setActiveSection(id);
+  }, []);
 
   useEffect(() => {
-    const intersecting = intersectingRef.current;
-
     return () => {
       if (clickLockRef.current) window.clearTimeout(clickLockRef.current);
-      intersecting.clear();
+      intersectingRef.current.clear();
+      visibleSectionsRef.current.clear();
     };
   }, []);
 
@@ -98,24 +94,24 @@ export default function Navbar() {
     if (sections.length === 0) return;
 
     intersectingRef.current.clear();
-    const visibleSections = new Set<string>();
+    visibleSectionsRef.current.clear();
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             intersectingRef.current.add(entry.target.id);
-            visibleSections.add(entry.target.id);
+            visibleSectionsRef.current.add(entry.target.id);
           } else {
             intersectingRef.current.delete(entry.target.id);
-            visibleSections.delete(entry.target.id);
+            visibleSectionsRef.current.delete(entry.target.id);
           }
         }
 
         if (clickLockRef.current) return;
 
         const current = navLinks.find((link) =>
-          visibleSections.has(link.href.slice(1))
+          visibleSectionsRef.current.has(link.href.slice(1))
         );
         setActiveSection(current ? current.href.slice(1) : null);
       },
@@ -127,7 +123,7 @@ export default function Navbar() {
     return () => {
       observer.disconnect();
       intersectingRef.current.clear();
-      visibleSections.clear();
+      visibleSectionsRef.current.clear();
     };
   }, []);
 
@@ -160,10 +156,10 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <FadeIn y={-20} duration={0.6}>
-        <nav
+<nav
           ref={navRef}
           aria-label="Primary"
-          className={`relative mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 motion-reduce:transition-none transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
+          className={`relative mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-6 px-4 py-3 sm:px-6 motion-reduce:transition-none transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
             scrolled
               ? "rounded-md bg-ink/75 border border-white/10 backdrop-blur-xl shadow-sm shadow-black/20"
               : "border border-transparent bg-transparent"
@@ -181,8 +177,8 @@ export default function Navbar() {
           >
             <span className="flex items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-1.5 transition-colors duration-300 group-hover:border-primary/40 group-hover:bg-primary/10">
               <span className="font-mono text-sm font-semibold leading-none tracking-tight text-primary">
-                &lt;/
-                <span className="inline-block transition-transform duration-300 group-hover:-translate-y-px">&gt;</span>
+                {'</'}
+                <span className="inline-block transition-transform duration-300 group-hover:-translate-y-px">{'>'}</span>
               </span>
               <span className="h-[3px] w-[3px] rounded-full bg-primary/40 transition-colors duration-300 group-hover:bg-primary/60" />
               <span className="text-base font-bold tracking-tight text-fog">
@@ -192,8 +188,8 @@ export default function Navbar() {
             </span>
           </a>
 
-          {/* Desktop navigation: links evenly distributed across the center. */}
-          <div className="hidden md:flex flex-1 items-center justify-between">
+          {/* Desktop navigation: links centered with even gaps. */}
+          <div className="hidden md:flex flex-1 items-center justify-center gap-16">
             {navLinks.map((link) => {
               const id = link.href.slice(1);
               const isActive = activeSection === id;
@@ -225,7 +221,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
               aria-expanded={mobileOpen}
-              aria-controls={DRAWER_ID}
+              aria-controls={mobileOpen ? DRAWER_ID : undefined}
               aria-label={
                 mobileOpen ? "Close navigation menu" : "Open navigation menu"
               }
@@ -258,7 +254,7 @@ export default function Navbar() {
         {mobileOpen && (
           <div
             id={DRAWER_ID}
-            className="absolute inset-x-0 top-full mt-2 max-h-[80svh] overflow-y-auto rounded-2xl border border-white/10 bg-ink/95 p-3 shadow-2xl shadow-black/40 backdrop-blur-xl md:hidden"
+            className="absolute inset-x-0 top-full mt-2 max-h-[80svh] overflow-y-auto rounded-2xl border border-white/10 bg-ink/95 p-3 shadow-2xl shadow-black/40 backdrop-blur-xl md:hidden z-50"
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => {
