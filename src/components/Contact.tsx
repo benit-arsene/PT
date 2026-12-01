@@ -2,6 +2,18 @@
 
 import { useState, useEffect, useRef } from "react";
 import emailjs from "@emailjs/browser";
+import FadeIn from "@/components/motion/FadeIn";
+import { profile } from "@/data/portfolio";
+
+/**
+ * Contact closing panel.
+ *
+ * The MotionSite reference ends at Projects and defines no Contact section, so
+ * this is an adaptation rather than a reproduction: the section marker, display
+ * heading and border-2 fog-framed panel follow the language already used by
+ * About, Skills and Projects. EmailJS, field names and contact data are kept
+ * exactly as they were.
+ */
 
 const contactInfo = [
   {
@@ -56,6 +68,20 @@ const socialLinks = [
     ),
   },
 ];
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 " +
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
+
+const fieldClasses =
+  "w-full min-h-12 rounded-2xl border border-fog/20 bg-ink/60 px-4 py-3 text-base " +
+  "text-fog placeholder:text-fog-secondary/50 transition-colors duration-200 " +
+  "focus:border-accent/60 focus-visible:outline-none focus-visible:ring-2 " +
+  "focus-visible:ring-accent/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink " +
+  "sm:text-sm";
+
+const labelClasses =
+  "mb-2 block font-mono text-[10px] uppercase tracking-[0.22em] text-fog-secondary";
 
 export default function Contact() {
   const [loading, setLoading] = useState(false);
@@ -126,183 +152,282 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-28 relative">
-      {/* Background decoration */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/5 rounded-full blur-[128px]" />
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="relative scroll-mt-24 bg-ink pb-20 pt-20 text-fog sm:pb-24 sm:pt-24 md:pb-28 md:pt-28"
+    >
+      {/* Restrained backdrop. The containment wrapper plus a viewport-relative
+          width keeps the bloom inside the section, so it can no longer widen
+          the document at 320px/375px. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute left-1/2 top-1/4 h-[22rem] w-[min(22rem,80vw)] -translate-x-1/2 rounded-full bg-accent/[0.07] blur-[140px] sm:h-[28rem] sm:w-[min(28rem,80vw)]" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+      </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <h2 className="section-heading">Get In Touch</h2>
-
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
-          {/* Left - Contact Info */}
-          <div className="space-y-6">
-            <p className="text-text-secondary text-lg leading-relaxed">
-              Have a project in mind or just want to say hello? I&apos;d love to hear from you!
-              Let&apos;s build something amazing together.
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 md:px-10">
+        {/* Section marker */}
+        <FadeIn y={-20} duration={0.6}>
+          <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4 font-mono text-[10px] uppercase tracking-[0.24em] text-fog-secondary sm:text-[11px] sm:tracking-[0.28em]">
+            <p className="flex items-center gap-2.5 whitespace-nowrap">
+              <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
+              06 / Contact
             </p>
+            <p className="text-right">{profile.location}</p>
+          </div>
+        </FadeIn>
 
-            {/* Contact details */}
-            <div className="space-y-4">
-              {contactInfo.map((item) => (
-                <div key={item.label} className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                    {item.icon}
-                  </div>
-                  <div>
-                    <div className="text-text-muted text-xs font-medium uppercase tracking-wider">
-                      {item.label}
-                    </div>
-                    {item.href ? (
+        <FadeIn delay={0.05} y={40}>
+          <h2
+            id="contact-heading"
+            className="display-heading mt-16 text-center text-[clamp(3rem,12vw,10rem)] sm:mt-20 md:mt-24"
+          >
+            Contact
+          </h2>
+        </FadeIn>
+
+        {/* Closing panel: contact details and the form share one framed card,
+            echoing the border-2 panels used by Projects. */}
+        <FadeIn delay={0.1} y={30}>
+          <div className="mx-auto mt-12 w-full max-w-[1180px] overflow-hidden rounded-[40px] border-2 border-fog bg-ink p-4 sm:mt-16 sm:rounded-[50px] sm:p-6 md:mt-20 md:rounded-[60px] md:p-8">
+            <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+              {/* Details */}
+              <div className="flex flex-col justify-between gap-8 rounded-[32px] border border-fog/15 bg-fog/[0.03] p-5 sm:rounded-[40px] sm:p-7 md:rounded-[48px] md:p-8">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent-light">
+                    Say hello
+                  </p>
+                  <p className="mt-4 max-w-[420px] text-[clamp(0.95rem,1.6vw,1.15rem)] font-light leading-relaxed text-fog/75">
+                    Have a project in mind or just want to say hello? I&apos;d love to hear
+                    from you! Let&apos;s build something amazing together.
+                  </p>
+
+                  <ul className="mt-8 border-b border-white/10">
+                    {contactInfo.map((item) => {
+                      const content = (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fog/15 bg-ink/60 text-accent-light transition-colors duration-200 group-hover:border-accent/40 group-hover:text-accent"
+                          >
+                            {item.icon}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-fog-secondary">
+                              {item.label}
+                            </span>
+                            <span className="mt-1 block break-words font-display text-sm font-medium tracking-wide text-fog transition-colors duration-200 group-hover:text-accent-light sm:text-base">
+                              {item.value}
+                            </span>
+                          </span>
+                          {item.href && (
+                            <svg
+                              aria-hidden="true"
+                              className="ml-auto hidden h-4 w-4 shrink-0 text-fog-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent-light sm:block"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 17L17 7M17 7H9M17 7v8" />
+                            </svg>
+                          )}
+                        </>
+                      );
+
+                      return (
+                        <li key={item.label} className="border-t border-white/10">
+                          {item.href ? (
+                            <a
+                              href={item.href}
+                              className={`group flex min-h-16 items-center gap-3 rounded-xl py-3 transition-colors duration-200 sm:gap-4 ${focusRing}`}
+                            >
+                              {content}
+                            </a>
+                          ) : (
+                            <div className="group flex min-h-16 items-center gap-3 py-3 sm:gap-4">
+                              {content}
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-fog-secondary">
+                    Follow Me
+                  </p>
+                  <div className="mt-3 flex gap-3">
+                    {socialLinks.map((social) => (
                       <a
-                        href={item.href}
-                        className="text-text-primary hover:text-primary transition-colors text-sm sm:text-base"
+                        key={social.name}
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`flex h-11 w-11 items-center justify-center rounded-full border border-fog/20 text-fog-secondary transition-colors duration-200 hover:border-accent/50 hover:bg-accent/10 hover:text-accent-light ${focusRing}`}
+                        aria-label={social.name}
                       >
-                        {item.value}
+                        {social.icon}
                       </a>
-                    ) : (
-                      <span className="text-text-primary text-sm sm:text-base">
-                        {item.value}
-                      </span>
-                    )}
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {/* Social Links */}
-            <div className="pt-4">
-              <div className="text-text-muted text-xs font-medium uppercase tracking-wider mb-3">
-                Follow Me
               </div>
-              <div className="flex gap-3">
-                {socialLinks.map((social) => (
-                  <a
-                    key={social.name}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-lg bg-surface-light border border-border flex items-center justify-center text-text-secondary hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all duration-200"
-                    aria-label={social.name}
+
+              {/* Form */}
+              <div className="rounded-[32px] border border-fog/15 bg-fog/[0.03] p-5 sm:rounded-[40px] sm:p-7 md:rounded-[48px] md:p-8">
+                {success ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex h-full min-h-[320px] flex-col items-center justify-center text-center"
                   >
-                    {social.icon}
-                  </a>
-                ))}
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-accent/40 bg-accent/15">
+                      <svg
+                        aria-hidden="true"
+                        className="h-7 w-7 text-accent-light"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <h3 className="mt-5 font-display text-2xl font-medium uppercase tracking-tight text-fog">
+                      Message Sent!
+                    </h3>
+                    <p className="mt-2 max-w-[320px] text-sm leading-relaxed text-fog-secondary">
+                      Thank you! I&apos;ll get back to you as soon as possible.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
+                        setSuccess(false);
+                      }}
+                      className={`mt-7 inline-flex min-h-11 items-center justify-center rounded-full border border-fog/30 px-5 py-2.5 text-sm font-medium text-fog transition-colors duration-200 hover:border-fog hover:bg-fog/10 ${focusRing}`}
+                    >
+                      Send another message
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="name" className={labelClasses}>
+                          Name
+                        </label>
+                        <input
+                          type="text"
+                          id="name"
+                          name="name"
+                          placeholder="Your name"
+                          required
+                          autoComplete="name"
+                          className={fieldClasses}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="email" className={labelClasses}>
+                          Email
+                        </label>
+                        <input
+                          type="email"
+                          id="email"
+                          name="email"
+                          placeholder="your@email.com"
+                          required
+                          autoComplete="email"
+                          className={fieldClasses}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="subject" className={labelClasses}>
+                        Subject
+                      </label>
+                      <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        placeholder="What's this about?"
+                        required
+                        className={fieldClasses}
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="message" className={labelClasses}>
+                        Message
+                      </label>
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={5}
+                        placeholder="Tell me about your project..."
+                        required
+                        className={`${fieldClasses} resize-none`}
+                      />
+                    </div>
+
+                    {error && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          className="mt-0.5 h-5 w-5 shrink-0 text-red-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p className="text-sm text-red-300">{errorMessage}</p>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-primary-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 ${focusRing}`}
+                    >
+                      {loading ? (
+                        <>
+                          <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            />
+                          </svg>
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          Send Message
+                          <svg
+                            aria-hidden="true"
+                            className="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                          </svg>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
               </div>
             </div>
           </div>
-
-          {/* Right - Contact Form */}
-          <div className="rounded-2xl border border-border bg-surface-light p-6 sm:p-8">
-            {success ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center animate-fade-in">
-                <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-4">
-                  <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-semibold text-text-primary mb-2">Message Sent!</h3>
-                <p className="text-text-secondary text-sm">
-                  Thank you! I&apos;ll get back to you as soon as possible.
-                </p>
-                <button
-                  onClick={() => {
-                    if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
-                    setSuccess(false);
-                  }}
-                  className="mt-6 text-sm text-primary hover:text-primary-light transition-colors"
-                >
-                  Send another message →
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="name" className="block text-text-secondary text-sm font-medium mb-2">
-                      Name
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      placeholder="Your name"
-                      required
-                      className="w-full px-4 py-3 rounded-xl bg-surface border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-text-secondary text-sm font-medium mb-2">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      placeholder="your@email.com"
-                      required
-                      className="w-full px-4 py-3 rounded-xl bg-surface border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="subject" className="block text-text-secondary text-sm font-medium mb-2">
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    placeholder="What's this about?"
-                    required
-                    className="w-full px-4 py-3 rounded-xl bg-surface border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="block text-text-secondary text-sm font-medium mb-2">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={5}
-                    placeholder="Tell me about your project..."
-                    required
-                    className="w-full px-4 py-3 rounded-xl bg-surface border border-border text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all text-sm resize-none"
-                  />
-                </div>
-
-                {error && (
-                  <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20">
-                    <svg className="w-5 h-5 shrink-0 mt-0.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <p className="text-red-400 text-sm">{errorMessage}</p>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full px-6 py-3.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary-dark transition-all duration-300 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
-                >
-                  {loading ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                      </svg>
-                      Sending...
-                    </span>
-                  ) : (
-                    "Send Message"
-                  )}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
+        </FadeIn>
       </div>
     </section>
   );
