@@ -36,11 +36,21 @@ function linkClasses(isActive: boolean, mobile: boolean) {
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const clickLockRef = useRef<number | null>(null);
   const intersectingRef = useRef<Set<string>>(new Set());
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const closeMobile = () => setMobileOpen(false);
 
@@ -153,7 +163,11 @@ export default function Navbar() {
         <nav
           ref={navRef}
           aria-label="Primary"
-          className="relative mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6"
+          className={`relative mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 motion-reduce:transition-none transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
+            scrolled
+              ? "rounded-md bg-ink/75 border border-white/10 backdrop-blur-xl shadow-sm shadow-black/20"
+              : "border border-transparent bg-transparent"
+          }`}
         >
           {/* Brand */}
           <a
