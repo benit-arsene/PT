@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
+import Services from "@/components/Services";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 
@@ -16,6 +17,7 @@ export default function Home() {
         <div className="border-t border-border/50" />
       </div>
       <Skills />
+      <Services />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="border-t border-border/50" />
       </div>
