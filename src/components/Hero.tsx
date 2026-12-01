@@ -1,133 +1,133 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import AnimatedText from "@/components/motion/AnimatedText";
+import FadeIn from "@/components/motion/FadeIn";
+import Magnet from "@/components/motion/Magnet";
+import ContactButton from "@/components/ui/ContactButton";
+import { about, profile } from "@/data/portfolio";
 
-const roles = ["Full Stack Developer", "UI/UX Designer"];
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
 
 export default function Hero() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentRole = roles[roleIndex];
-    let timeout: ReturnType<typeof setTimeout>;
-
-    if (!isDeleting && displayText === currentRole) {
-      timeout = setTimeout(() => setIsDeleting(true), 2000);
-    } else if (isDeleting && displayText === "") {
-      setIsDeleting(false);
-      setRoleIndex((prev) => (prev + 1) % roles.length);
-    } else {
-      timeout = setTimeout(
-        () => {
-          setDisplayText(
-            isDeleting
-              ? currentRole.substring(0, displayText.length - 1)
-              : currentRole.substring(0, displayText.length + 1)
-          );
-        },
-        isDeleting ? 50 : 100
-      );
-    }
-
-    return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, roleIndex]);
-
-  const scrollToProjects = () => {
-    const el = document.getElementById("projects");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToContact = () => {
-    const el = document.getElementById("contact");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
+  const [years, projects] = about.stats;
 
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      aria-labelledby="hero-heading"
+      className="relative flex min-h-svh flex-col overflow-x-clip bg-ink text-fog"
     >
-      {/* Animated background grid */}
-      <div className="absolute inset-0 opacity-[0.03]">
+      {/* Background: emerald glow, fine grid and a single horizon line. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
-          className="w-full h-full"
+          className="absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage:
-              "linear-gradient(#10b981 1px, transparent 1px), linear-gradient(90deg, #10b981 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
+              "linear-gradient(#d7e2ea 1px, transparent 1px), linear-gradient(90deg, #d7e2ea 1px, transparent 1px)",
+            backgroundSize: "88px 88px",
           }}
         />
+        <div className="absolute -top-48 right-[-15%] h-[34rem] w-[34rem] rounded-full bg-accent/10 blur-[150px] sm:h-[42rem] sm:w-[42rem]" />
+        <div className="absolute bottom-[-20%] left-[-15%] h-[24rem] w-[24rem] rounded-full bg-accent/5 blur-[130px]" />
+        <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
       </div>
 
-      {/* Gradient orbs */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-primary/10 rounded-full blur-[128px] animate-float" />
-      <div className="absolute bottom-1/4 -right-32 w-80 h-80 bg-primary/5 rounded-full blur-[100px] animate-float" style={{ animationDelay: "-3s" }} />
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pt-28 pb-8 sm:px-8 sm:pt-32 sm:pb-10 lg:px-12 lg:pt-36 lg:pb-12">
+        {/* Meta line */}
+        <FadeIn y={-20} duration={0.6}>
+          <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4 font-mono text-[10px] uppercase tracking-[0.24em] text-fog-secondary sm:text-[11px] sm:tracking-[0.28em]">
+            <p className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rounded-full bg-accent"
+              />
+              {profile.location}
+            </p>
+            <p className="hidden text-right sm:block">
+              {years.value} {years.label} / {projects.value} {projects.label}
+            </p>
+          </div>
+        </FadeIn>
 
-      <div className="relative z-10 text-center px-4 sm:px-6 max-w-4xl mx-auto">
-        {/* Greeting */}
-        <div className="animate-fade-in">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6">
-            Welcome to my portfolio
-          </span>
-        </div>
-
-        {/* Name */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight mb-4 animate-fade-in-up">
-          <span className="text-text-primary">Hi, I&apos;m </span>
-          <span className="gradient-text">Benit Arsene</span>
-          <br />
-          <span className="text-text-primary">NSHUTIYIMANA</span>
-        </h1>
-
-        {/* Typing animation for roles */}
-        <div className="h-12 sm:h-14 flex items-center justify-center mb-8">
-          <span className="text-lg sm:text-2xl text-text-secondary">
-            <span className="text-text-muted">&lt;</span>
-            <span className="text-primary font-mono">{displayText}</span>
-            <span className="inline-block w-0.5 h-6 sm:h-7 bg-primary ml-0.5 animate-pulse" />
-            <span className="text-text-muted"> /&gt;</span>
-          </span>
-        </div>
-
-        {/* Description */}
-        <p className="text-text-secondary text-base sm:text-lg max-w-2xl mx-auto mb-10 animate-fade-in-up" style={{ animationDelay: "0.3s" }}>
-          I create easy-to-use digital products with clean and attractive designs. I enjoy building solutions that help people and make a positive impact.
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up" style={{ animationDelay: "0.5s" }}>
-          <button
-            onClick={scrollToProjects}
-            className="px-8 py-3.5 rounded-xl bg-primary text-white font-semibold text-base hover:bg-primary-dark transition-all duration-300 animate-pulse-glow"
+        {/* Display intro */}
+        <FadeIn delay={0.15} y={40}>
+          <h1
+            id="hero-heading"
+            className="display-heading mt-10 whitespace-nowrap text-[clamp(2.1rem,10.8vw,10rem)] sm:mt-12 lg:mt-16"
           >
-            View My Work
-          </button>
-          <button
-            onClick={scrollToContact}
-            className="px-8 py-3.5 rounded-xl border border-border text-text-primary font-semibold text-base hover:bg-surface-lighter hover:border-primary/30 transition-all duration-300"
-          >
-            Get In Touch
-          </button>
-        </div>
-      </div>
+            HI, I&apos;M BENIT
+          </h1>
+        </FadeIn>
 
-      {/* Scroll indicator - positioned at bottom of viewport */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
-        <svg
-          className="w-6 h-6 text-text-muted"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 14l-7 7m0 0l-7-7m7 7V3"
+        {/* Supporting identity */}
+        <FadeIn delay={0.3} y={20}>
+          <div className="mt-7 flex flex-col gap-3 border-l-2 border-accent/60 pl-4 sm:mt-8 lg:mt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-fog sm:text-sm sm:tracking-[0.28em]">
+              {profile.name}
+            </p>
+            <p className="text-xs uppercase tracking-[0.18em] text-fog-secondary sm:text-[13px] lg:text-right">
+              {profile.title}
+            </p>
+          </div>
+        </FadeIn>
+
+        {/* Closing row: description + actions */}
+        <div className="mt-auto grid gap-8 pt-14 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16 lg:pt-20">
+          <FadeIn delay={0.35} y={20} className="max-w-md">
+            <p className="text-sm leading-relaxed text-fog-secondary sm:text-base sm:leading-7">
+              {profile.heroIntro}
+            </p>
+          </FadeIn>
+
+          <FadeIn
+            delay={0.5}
+            y={20}
+            className="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-end"
+          >
+            <Magnet padding={100} strength={7} className="w-full sm:w-auto">
+              <a
+                href="#projects"
+                className={[
+                  "group inline-flex w-full items-center justify-center gap-3 rounded-full bg-accent px-6 py-3.5",
+                  "text-sm font-semibold uppercase tracking-[0.18em] text-ink sm:text-base",
+                  "transition-colors duration-300 hover:bg-accent-light sm:w-auto sm:px-8",
+                  focusRing,
+                ].join(" ")}
+              >
+                View Projects
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 8l4 4m0 0l-4 4m4-4H3"
+                  />
+                </svg>
+              </a>
+            </Magnet>
+
+            <ContactButton
+              href="#contact"
+              label="Get In Touch"
+              className="w-full uppercase tracking-[0.18em] sm:w-auto sm:px-8 sm:py-3.5"
+            />
+          </FadeIn>
+        </div>
+
+        {/* Scroll-revealed professional statement */}
+        <div className="mt-10 border-t border-white/10 pt-5 sm:mt-12 sm:pt-6">
+          <AnimatedText
+            text="From wireframes to deployment, I care about every layer of the stack and every pixel on the screen."
+            className="max-w-3xl text-[11px] uppercase leading-relaxed tracking-[0.2em] text-fog-secondary sm:text-xs"
           />
-        </svg>
+        </div>
       </div>
     </section>
   );
